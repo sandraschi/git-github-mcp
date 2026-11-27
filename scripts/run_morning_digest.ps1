@@ -36,7 +36,7 @@ if ($exitCode -eq 0) {
 try {
     $beatPy = Join-Path 'D:\Dev\repos\mcp-central-docs' '.venv\Scripts\python.exe'
     if (-not (Test-Path -LiteralPath $beatPy)) { $beatPy = 'python' }
-    & $beatPy (Join-Path 'D:\Dev\repos\mcp-central-docs\fleet-gate\heartbeat.py') beat --job morning-digest --exit $exitCode --note "digest exit $exitCode" 2>&1 | Out-Null
+    & $beatPy 'D:\Dev\repos\mcp-central-docs\fleet-gate\heartbeat.py' beat --job morning-digest --exit $exitCode --note "digest exit $exitCode" 2>&1 | Out-Null
 } catch {
     Write-Host "[git-github-mcp] heartbeat beat failed: $($_.Exception.Message)" -ForegroundColor Yellow
 }
