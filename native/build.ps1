@@ -80,6 +80,10 @@ if ($healthy) {
     try {
         $cap = Invoke-RestMethod "http://127.0.0.1:$testPort/api/capabilities" -TimeoutSec 15
         $feature = $cap.server.name -eq $RepoName -and $cap.tool_surface.total -gt 5
+        # gh must start from the packaged exe. Signed in or not does not matter; reads only.
+        $gh = Invoke-RestMethod "http://127.0.0.1:$testPort/api/github" -Method Post -ContentType 'application/json' `
+            -Body '{"operation":"repo_list","limit":1}' -TimeoutSec 60
+        if ("$($gh.error)" -match 'WinError') { throw "gh does not start: $($gh.error)" }
     } catch { Write-Host "  /api/capabilities: $_" -ForegroundColor Red }
 }
 $exited = $testProc.HasExited

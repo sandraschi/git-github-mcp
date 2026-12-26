@@ -5,6 +5,7 @@
 - The server in the installed desktop app did not start: the packaged program passed an option that does not
   exist. It also would have had only the MCP endpoint, none of the `/api` routes that the window calls. It now
   serves the full web bridge.
+- Every GitHub operation in the packaged app failed with "Access is denied", because of the way `gh` was started.
 - The installed app uses its own port, 11342, so it runs next to a development server on 10713.
 - The version in the top bar was missing in the installed app, because that request went to the wrong address.
 - "Restart Backend" in the sidebar did nothing in the desktop app. It starts the server now.
