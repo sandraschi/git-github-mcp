@@ -106,7 +106,7 @@ function LectureStack({ children }: { children: ReactNode }) {
 export function HelpPage() {
   const [tab, setTab] = useState<HelpTab>("whatisthis");
   const { caps } = useCapabilities();
-  const version = caps?.server?.version ?? "0.4.0";
+  const version = caps?.server?.version ?? "unknown";
 
   return (
     <div className="space-y-5 max-w-3xl">

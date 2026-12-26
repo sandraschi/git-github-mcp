@@ -188,9 +188,11 @@ export function Chat() {
     });
   }, [model]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scrolls when messages change
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, []);
+    const box = bottomRef.current?.parentElement;
+    if (box) box.scrollTop = box.scrollHeight;
+  }, [messages]);
   useEffect(() => {
     localStorage.setItem(CHAT_PERSONALITY_KEY, personality);
   }, [personality]);

@@ -18,7 +18,7 @@ import {
   Terminal,
   Wrench,
 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Topbar } from "@/components/layout/topbar";
 import { useBackendHealth } from "@/hooks/use-backend-health";
@@ -73,6 +73,11 @@ export function AppLayout() {
   const location = useLocation();
   const pageLabel = PAGE_LABELS[location.pathname] ?? "git-github-mcp";
   const backendOk = useBackendHealth();
+  // The desktop window opens before its server answers: load the open page again once it does.
+  const [serverUp, setServerUp] = useState(false);
+  useEffect(() => {
+    if (backendOk) setServerUp(true);
+  }, [backendOk]);
   useZoom();
 
   const navLinkClass = ({ isActive }: { isActive: boolean }) =>
@@ -83,7 +88,7 @@ export function AppLayout() {
     }`;
 
   return (
-    <div className="flex min-h-screen bg-background text-foreground selection:bg-gh-green/30">
+    <div className="flex h-screen overflow-clip bg-background text-foreground selection:bg-gh-green/30">
       <aside
         className={`flex flex-col transition-all duration-300 ease-in-out border-r border-border bg-card/50 backdrop-blur-xl z-20 ${
           collapsed ? "w-16" : "w-56"
@@ -167,7 +172,7 @@ export function AppLayout() {
                         : "bg-red-500"
                   }`}
                 />
-                <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+                <span className="text-xs font-semibold text-foreground">
                   {backendOk === null
                     ? "Connecting..."
                     : backendOk
@@ -215,7 +220,11 @@ export function AppLayout() {
       <div className="flex-1 flex flex-col min-w-0 min-h-0 relative">
         <div className="absolute top-0 left-0 w-full h-64 bg-gradient-to-b from-gh-green/5 to-transparent pointer-events-none" />
         <Topbar label={pageLabel} />
-        <main className="flex-1 overflow-auto relative z-10 p-6 md:p-8 custom-scrollbar flex flex-col">
+        {/* The key makes every page start at its top, and reloads it when the server is up. */}
+        <main
+          key={`${location.pathname} ${serverUp}`}
+          className="flex-1 overflow-auto relative z-10 p-6 md:p-8 custom-scrollbar flex flex-col"
+        >
           <div className="max-w-7xl mx-auto w-full flex-1 animate-in fade-in slide-in-from-bottom-4 duration-700 flex flex-col">
             <Outlet />
             <div className="mt-auto pt-8 text-center text-[10px] font-mono text-muted-foreground/30">

@@ -176,8 +176,9 @@ export function Dashboard() {
               />
             </div>
             <div className="text-xs font-mono text-muted-foreground">
-              {online ? "git ready" : "git not found"} ·{" "}
-              {ghAuth ? "GitHub authenticated" : "run gh auth login"}
+              {sysStatus === null
+                ? "Checking git and gh..."
+                : `${online ? "git ready" : "git not found"} · ${ghAuth ? "GitHub authenticated" : "run gh auth login"}`}
             </div>
           </div>
         </div>
@@ -516,7 +517,7 @@ function StatusBadge({
       <span
         className={`text-[10px] font-bold uppercase tracking-tight ${online ? "text-foreground/80" : "text-destructive/80"}`}
       >
-        {label}: {online ? "OK" : "FAIL"}
+        {label}: {online === undefined ? "..." : online ? "OK" : "FAIL"}
       </span>
     </div>
   );

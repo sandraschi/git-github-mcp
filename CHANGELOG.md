@@ -2,6 +2,9 @@
 ## [0.6.6] - 2026-12-26
 
 ### Fixed
+- In the installed app, Home and the top bar kept saying that git, `gh` and the server are missing when the window opened
+  before the server was ready. They load again as soon as it answers.
+- In a small window the whole app scrolled instead of the page, so pages could open out of view.
 - The desktop app did not start on a PC without the Microsoft Visual C++ runtime. The runtime is now built in.
 - The server in the installed desktop app did not start: the packaged program passed an option that does not
   exist. It also would have had only the MCP endpoint, none of the `/api` routes that the window calls. It now
