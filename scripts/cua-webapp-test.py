@@ -178,7 +178,7 @@ def wait_backend():
     deadline = time.time() + int(cfg("backend_timeout", 30))
     while time.time() < deadline:
         try:
-            r = urllib.request.urlopen(url, timeout=3)  # noqa: S310 - localhost health poll from config
+            r = urllib.request.urlopen(url, timeout=3)  # localhost health poll from config
             if r.status == 200:
                 log(f"Backend ready ({url})")
                 return True
@@ -333,7 +333,7 @@ def nav_click_through(output_dir, win):
 
 def check_diagnostics():
     try:
-        r = urllib.request.urlopen(f"{BACKEND_URL}/api/v1/diagnostics", timeout=5)  # noqa: S310 - localhost diagnostics check
+        r = urllib.request.urlopen(f"{BACKEND_URL}/api/v1/diagnostics", timeout=5)  # localhost diagnostics check
         data = json.loads(r.read())
         log(f"Diagnostics: HTTP {r.status}, tools={len(data.get('tools', [])) if isinstance(data, dict) else '?'}")
         return True

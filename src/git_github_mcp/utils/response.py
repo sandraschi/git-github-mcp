@@ -1,6 +1,7 @@
 """SOTA dialogic tool return patterns."""
 
 import logging
+import sys
 from typing import Any
 
 logger = logging.getLogger("git-github-mcp.response")
@@ -39,7 +40,10 @@ def error_response(
     suggested_fixes: list[str] | None = None,
 ) -> dict[str, Any]:
     """Enhanced error response for dialogic MCP — auto-logs on failure."""
-    logger.exception("Tool error: %s [%s]", error, operation)
+    if sys.exc_info()[0]:
+        logger.exception("Tool error: %s [%s]", error, operation)
+    else:  # an answer such as "not signed in", no crash: there is no traceback to log
+        logger.warning("Tool error: %s [%s]", error, operation)
     out: dict[str, Any] = {
         "success": False,
         "operation": operation,

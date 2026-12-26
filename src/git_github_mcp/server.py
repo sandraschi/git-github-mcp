@@ -1,4 +1,4 @@
-"""git-github-mcp server — FastMCP 3.1+, portmanteau pattern.
+"""git-github-mcp server - FastMCP 3.1+, portmanteau pattern.
 
 Tools:     git_ops (43), github_ops (58), git_github_status, git_github_help,
            git_agentic_workflow, git_github_search_workflow (sampling / agentic)
@@ -30,6 +30,7 @@ from fastmcp.tools import ToolResult
 from .activity_log import install_log_handler, log_activity
 from .capabilities import build_capabilities
 from .logs_api import build_router as _build_logs_router
+from .request_log import REQUEST_LOG_PATH, RequestLogMiddleware, new_request_log
 from .services.fleet_ops import fleet_ops as _fleet_ops
 from .services.fleet_orchestrator import run_full_suite as _run_full_suite
 from .services.morning_digest import run_morning_digest as _run_morning_digest
@@ -46,7 +47,7 @@ logging.basicConfig(level=logging.INFO, format="%(name)s %(levelname)s %(message
 logger = logging.getLogger("git-github-mcp")
 install_log_handler()
 
-VERSION = "0.6.5"
+VERSION = "0.6.6"
 
 _READ_ONLY = {"readonly": True}
 _MUTATING = {}
@@ -277,7 +278,7 @@ async def git_core(
     confirm: bool = False,
     confirm_token: str | None = None,
 ) -> dict:
-    """Git core operations — status, log, diff, show, init, clone, add, commit, push, pull, fetch.
+    """Git core operations - status, log, diff, show, init, clone, add, commit, push, pull, fetch.
 
     Core workflow tools. For branch/tag/stash operations use git_branch.
     For remote/reset/clean/submodule/bisect/worktree use git_admin.
@@ -341,7 +342,7 @@ async def git_branch(
     confirm: bool = False,
     confirm_token: str | None = None,
 ) -> dict:
-    """Git branch operations — branch lifecycle, merge, rebase, stash, tag.
+    """Git branch operations - branch lifecycle, merge, rebase, stash, tag.
 
     For core operations (status, log, commit, push) use git_core.
     For admin operations (remote, reset, clean, submodule) use git_admin.
@@ -405,7 +406,7 @@ async def git_admin(
     confirm: bool = False,
     confirm_token: str | None = None,
 ) -> dict:
-    """Git admin operations — remote, reset, revert, cherry-pick, clean, submodule, bisect, worktree.
+    """Git admin operations - remote, reset, revert, cherry-pick, clean, submodule, bisect, worktree.
 
     For core operations (status, log, commit, push) use git_core.
     For branch operations use git_branch.
@@ -460,7 +461,7 @@ async def git_blame(
     file_path: str | None = None,
     commit: str | None = None,
 ) -> dict:
-    """Git blame — show blame info for a file.
+    """Git blame - show blame info for a file.
 
     Args:
         repo_path: Repository path (default: current directory).
@@ -541,7 +542,7 @@ async def github_ops(
     confirm: bool = False,
     confirm_token: str | None = None,
 ) -> dict:
-    """GitHub operations via gh CLI — 66 actions. Requires: gh auth login.
+    """GitHub operations via gh CLI - 66 actions. Requires: gh auth login.
 
     REPOS:         repo_list, repo_view, show_repo, repo_create, repo_fork, repo_clone,
                    repo_rename, repo_archive, repo_edit, repo_set_topics
@@ -661,10 +662,10 @@ async def fleet_morning_digest(
 ) -> dict:
     """Breakfast runner: scan fleet repos for open PRs/issues, stale threads, and new notifications.
 
-    Fleet list format (one per line): owner/repo — same as web /inbox fleet mode.
+    Fleet list format (one per line): owner/repo - same as web /inbox fleet mode.
     Sources: fleet_repos parameter, GIT_GITHUB_FLEET_REPOS_FILE, or config/fleet-repos.txt.
 
-    deliver: comma-separated optional sinks — file, aiwatcher, robofang
+    deliver: comma-separated optional sinks - file, aiwatcher, robofang
     (or set GIT_GITHUB_DIGEST_DELIVER). Schedule via scripts/install_morning_task.ps1.
 
     Requires: gh auth login. Non-blocking (runs in thread pool).
@@ -751,7 +752,7 @@ async def git_github_status(level: str = "basic") -> dict:
         result.git / result.gh (version, available). When gh is installed, result.gh.auth
         is either 'ok' or 'not logged in'. If auth is missing, the response is still
         success=True with a clear message and recovery steps (install is different from
-        not-logged-in — see error vs message).
+        not-logged-in - see error vs message).
     """
     return await asyncio.to_thread(_get_status, level=level)
 
@@ -877,7 +878,7 @@ async def git_agentic_workflow(
     if ctx is None:
         return {
             "success": False,
-            "error": "Context not available — sampling requires an active MCP session",
+            "error": "Context not available - sampling requires an active MCP session",
         }
 
     await ctx.info(f"git_agentic_workflow: planning task: {task}")
@@ -906,9 +907,9 @@ Available tools:
 Red shelf (a step using these without confirm=true + confirm_token returns
 confirmation_required and stops the plan): worktree_remove, clean, reset,
 branch_delete, force push/pull/fetch/clone, release_delete.
-(repo_delete is not on MCP at all — REST/webapp only.)
+(repo_delete is not on MCP at all - REST/webapp only.)
 List first (worktree_list/branch_list), demand precision in args, then echo
-the confirmation_token from the pushback with exact identifiers —
+the confirmation_token from the pushback with exact identifiers -
 adjectives are not identifiers, and a bare confirm=true is refused.
 
 Context:
@@ -932,7 +933,7 @@ Respond with ONLY valid JSON:
     if ctx is None:
         return {
             "success": False,
-            "error": "Context not available — sampling requires an active MCP session",
+            "error": "Context not available - sampling requires an active MCP session",
         }
 
     try:
@@ -963,7 +964,7 @@ Respond with ONLY valid JSON:
             "raw_plan": plan_text,
         }
 
-    await ctx.info(f"Plan: {plan_data.get('plan', '?')} — {len(plan_data.get('steps', []))} steps")
+    await ctx.info(f"Plan: {plan_data.get('plan', '?')} - {len(plan_data.get('steps', []))} steps")
 
     results = []
     for i, step in enumerate(plan_data.get("steps", [])):
@@ -1035,7 +1036,7 @@ async def git_github_search_workflow(
     if ctx is None:
         return {
             "success": False,
-            "error": "Context not available — sampling requires an active MCP session",
+            "error": "Context not available - sampling requires an active MCP session",
         }
 
     await ctx.info(f"git_github_search_workflow: planning task: {task}")
@@ -1109,7 +1110,7 @@ Return ONLY valid JSON:
         )
 
     steps = plan_data.get("steps", [])
-    await ctx.info(f"Discovery plan: {plan_data.get('plan', '?')} — {len(steps)} steps")
+    await ctx.info(f"Discovery plan: {plan_data.get('plan', '?')} - {len(steps)} steps")
 
     results = []
     for i, step in enumerate(steps):
@@ -1289,7 +1290,7 @@ def resource_git_skill_topic(topic: str) -> dict:
             ],
             "danger": (
                 "Prefer git_github_search_workflow / git_agentic_workflow in MCP hosts with "
-                "full sampling (e.g. Antigravity) — LLM-planned steps are the superior path. "
+                "full sampling (e.g. Antigravity) - LLM-planned steps are the superior path. "
                 "POST /api/discovery presets are a portable fallback for web UI or hosts "
                 "without sampling."
             ),
@@ -1514,6 +1515,15 @@ web_app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+_request_entries, _request_counter = new_request_log()
+web_app.add_middleware(RequestLogMiddleware, entries=_request_entries, counter=_request_counter)
+
+
+@web_app.get(REQUEST_LOG_PATH)
+async def web_request_log():
+    """Requests answered so far (method, path, status); used by the installer test."""
+    return {"count": _request_counter[0], "requests": list(_request_entries)}
 
 
 @web_app.get("/health")
@@ -1741,7 +1751,7 @@ async def api_capabilities():
 
 @web_app.get("/api/apps")
 async def api_apps():
-    """Fleet apps hub — entries with webapp ports from fleet registry (enriched)."""
+    """Fleet apps hub - entries with webapp ports from fleet registry (enriched)."""
     from .services.fleet_catalog import load_registry
 
     def _read_pyproject_desc(repo_path: Path) -> str | None:
@@ -1815,7 +1825,7 @@ async def api_apps():
             elif cat and cat.lower() != "mcp":
                 desc = cat
             else:
-                desc = raw_desc or "Fleet MCP — local webapp"
+                desc = raw_desc or "Fleet MCP - local webapp"
         has_tauri = _has_tauri(repo_path)
         # installed Tauri exe check (current user)
         has_tauri_installed = False
@@ -1914,7 +1924,13 @@ def _is_process_running(name: str) -> list[int]:
     import subprocess
 
     try:
-        out = subprocess.run(["tasklist", "/FI", f"IMAGENAME eq {name}.exe"], capture_output=True, text=True, timeout=4)
+        out = subprocess.run(
+            ["tasklist", "/FI", f"IMAGENAME eq {name}.exe"],
+            capture_output=True,
+            text=True,
+            timeout=4,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
         pids: list[int] = []
         for line in out.stdout.splitlines():
             if name.lower() in line.lower() and ".exe" in line.lower():
@@ -1956,7 +1972,11 @@ if ($p) {{
 exit 1
 """
     try:
-        r = subprocess.run(["powershell.exe", "-NoProfile", "-Command", ps], timeout=5)
+        r = subprocess.run(
+            ["powershell.exe", "-NoProfile", "-Command", ps],
+            timeout=5,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
         return r.returncode == 0
     except Exception:
         return False
@@ -2205,7 +2225,7 @@ async def api_tools():
             {
                 "name": "web_discovery",
                 "description": (
-                    f"HTTP POST /api/discovery — {len(DISCOVERY_PRESETS)} preset chains "
+                    f"HTTP POST /api/discovery - {len(DISCOVERY_PRESETS)} preset chains "
                     "(fallback when MCP sampling unavailable; prefer git_github_search_workflow "
                     "in full-sampling clients e.g. Antigravity)"
                 ),
@@ -2256,7 +2276,7 @@ async def api_github(body: dict):
     args = body.get("arguments", body)
     op = args.get("operation", "?")
     log_activity("github_ops", f"operation={op}", level="INFO", meta={"operation": op})
-    # REST calls the implementation directly — the red-shelf gate lives in the
+    # REST calls the implementation directly - the red-shelf gate lives in the
     # MCP wrapper above. Humans in the webapp confirm by clicking.
     return await asyncio.to_thread(_github_ops, **args)
 
@@ -2336,7 +2356,7 @@ async def api_fleet_suite_stream(body: dict | None = None):
         try:
             result = _run_full_suite(**stream_args, on_progress=progress)
             _cache_suite_result(result)
-            # Lightweight done — full payload is huge; client fetches /api/fleet-suite/last
+            # Lightweight done - full payload is huge; client fetches /api/fleet-suite/last
             loop.call_soon_threadsafe(
                 queue.put_nowait,
                 {
