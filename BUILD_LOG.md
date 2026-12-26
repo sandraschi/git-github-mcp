@@ -13,6 +13,7 @@ Built with `native/build.ps1` (installer) and `scripts/mcpb-pack.ps1` (Claude De
 | `build.ps1` rewrote a file of the installed fastmcp package. With uv's hard links that also changes the shared uv cache | Removed; the spec includes the package metadata |
 | The spec dropped every binary whose name contains words like `google` or `grpc` | Whole packages are excluded instead |
 | `console=False`: `sys.stderr` can be `None` and uvicorn crashes (BUG-108) | `console=True`; the shell starts it with `CREATE_NO_WINDOW` |
+| The bundle failed its clean start check: `uv run` also installed the dev group, longer than the 90 s limit | `--no-dev` in `mcpb/manifest.json` |
 | The message about a running server used `blocking_show` on the main thread | `show` |
 | `cua-nsis-config.json` had the wrong product name and a route that does not exist | Name, install folder and routes of the real installer |
 | `test_git_env_hijack_present_flags_vars` failed when the shell has a `GIT_*` variable set | The test clears those variables first |

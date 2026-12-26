@@ -29,9 +29,10 @@
     "mcp_config": {
       "command": "uv",
       "args": [
+        "run",
+        "--no-dev",
         "--directory",
         "${__dirname}",
-        "run",
         "git-github-mcp"
       ],
       "env": {

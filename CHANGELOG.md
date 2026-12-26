@@ -11,6 +11,8 @@
 - Home, Repos and Commits opened with a folder that exists only on the author's PC. The installed app now asks
   for a path, and Commits shows the reason when git reports an error.
 - A second window of the app could hang on the message that the server already runs.
+- The Claude Desktop bundle also installed developer tools at its first start. That made the start slow enough
+  to time out; it installs only what the server needs now.
 - Helper programs started by the app no longer flash a terminal window.
 - Answers such as "not signed in to GitHub" are logged as warnings without an empty traceback.
 - Documentation said that the Claude Desktop bundle needs no `uv`, and that the web bridge has a login. It
