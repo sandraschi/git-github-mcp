@@ -34,8 +34,8 @@ CLI flags (`--http`, `--host`, `--port`, `--path`, `--stdio`) override these.
 | `WEB_PORT` | `10713` | Backend listen port |
 | `WEB_HOST` | `127.0.0.1` | Backend bind address (frontend Vite dev runs on `10714`) |
 | `GIT_GITHUB_WEB` | `0` | `1` = also serve the HTTP bridge alongside stdio |
-| `GIT_GITHUB_WEB_USER` | `sandra` | Basic-auth username for the web bridge |
-| `GIT_GITHUB_WEB_PASS` | `vienna2026` | Basic-auth password — **change this** if you expose the port |
+| `GIT_GITHUB_WEB_USER` | `sandra` | Read by `auth.py`, which no route uses yet: **the web bridge has no login** |
+| `GIT_GITHUB_WEB_PASS` | see `auth.py` | Same: setting it does not protect the port. Keep the port on `127.0.0.1` |
 
 ## GitHub auth
 

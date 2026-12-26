@@ -36,8 +36,8 @@ It runs automatically on every `git commit`.
 | `just fix` | `ruff --fix` + `ruff format` + `biome check --write` |
 | `just e2e-install` / `just e2e` | Playwright chromium + smoke suite (needs backend on `:10713`, frontend on `:10714` — Playwright starts the backend itself via `webServer`) |
 | `just check-sec` / `just audit-deps` | bandit / safety audits |
-| `just mcpb-pack` | Claude Desktop `.mcpb` bundle |
-| `just build-native` | Tauri NSIS installer (needs VS Build Tools + Rust) |
+| `just mcpb-pack` | Claude Desktop `.mcpb` bundle (needs `mcp-central-docs` cloned next to this repo) |
+| `just build-native` | Tauri NSIS installer, written to `dist/` (needs VS Build Tools + Rust); see [BUILD_LOG.md](../BUILD_LOG.md) |
 | `uv run pytest -q tests/` | Python tests directly |
 | `uv run pyright src` | Type gate (blocking in CI — keep at zero) |
 
@@ -46,7 +46,8 @@ There is no `just serve` / `just dev`. Run the stack with `.\start.ps1`
 
 ## Ports
 
-Backend `10713` · frontend `10714` (see `WEBAPP_PORTS.md` in
+Backend `10713` · frontend `10714` · installed desktop app `11342`, defined in
+`native/src/backend.rs` and baked into the web build by `native/build.ps1` (see `WEBAPP_PORTS.md` in
 mcp-central-docs — never invent ports). `start.ps1` clears the port before
 binding.
 

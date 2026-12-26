@@ -13,11 +13,14 @@ One server, three ways in (see `src/git_github_mcp/transport.py`):
 The full REST + web UI bridge is `web_app`
 (`uv run uvicorn git_github_mcp.server:web_app --host 127.0.0.1 --port 10713`),
 which is also what `fleet-start` launches and what Playwright e2e asserts.
+The desktop app starts its packaged backend (`run_server.py`) with `MCP_PORT=11342`,
+which serves the same `web_app`; without `MCP_PORT` that exe speaks MCP over stdio.
 
 ## Ports
 
 Backend `10713` · Vite frontend `10714` (dev proxies `/api` → `:10713`;
-`preview` serves the `dist/` build on the same port). Registered in
+`preview` serves the `dist/` build on the same port). The installed desktop
+app uses its own backend port `11342`. Registered in
 mcp-central-docs `WEBAPP_PORTS.md`. `start.ps1` clears the port before
 binding; a stale `git-github-mcp.exe` produces a warning, not a crash loop.
 

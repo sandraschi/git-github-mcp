@@ -4,6 +4,19 @@ Local git and GitHub operations for your AI agent - 12 MCP tools, maintainer sui
 
 No PATH surgery, no auth wrestling.
 
+## Install (Windows)
+
+1. Download `git-github-mcp-0.6.6-setup.exe` from
+   [Releases](https://github.com/sandraschi/git-github-mcp/releases/latest) and run it.
+   The installer is unsigned, so Windows SmartScreen warns: choose **More info > Run anyway**.
+2. Install git and the GitHub CLI if you do not have them: `winget install Git.Git GitHub.cli`
+3. Run `gh auth login` once (see [docs/ONBOARDING.md](docs/ONBOARDING.md)).
+4. Start **git-github-mcp** from the Start menu.
+
+For Claude Desktop, download `git-github-mcp-0.6.6.mcpb` from the same page and drag it onto
+the Claude Desktop window (needs [uv](https://docs.astral.sh/uv/)).
+All methods: [INSTALL.md](INSTALL.md).
+
 ## What this wraps
 
 [git](https://git-scm.com/doc) (local version control) and
@@ -16,7 +29,7 @@ story, usage patterns, and the Gitee alternative: [docs/WRAPPEE.md](docs/WRAPPEE
 | Dashboard | Activity |
 |-----------|----------|
 | ![Dashboard](docs/screenshots/dashboard.png) | ![Activity](docs/screenshots/activity.png) |
-*Repo hero with KPIs and stars glance (left); recent changes and cloud fleet (right). Backend `:10713`, frontend `:10714`.*
+*Repo hero with KPIs and stars glance (left); recent changes and cloud fleet (right). From source: backend `:10713`, frontend `:10714`. Installed app: `:11342`.*
 
 ## What You Can Do
 
@@ -31,14 +44,6 @@ story, usage patterns, and the Gitee alternative: [docs/WRAPPEE.md](docs/WRAPPEE
 
 Full reference: [docs/TOOLS.md](docs/TOOLS.md).
 
-## Quick Install
-
-1. Go to [Releases](https://github.com/sandraschi/git-github-mcp/releases/latest)
-2. Download `git-github-mcp-*.mcpb`
-3. Drag it onto the Claude Desktop window
-
-Then: `gh auth login` (see [docs/ONBOARDING.md](docs/ONBOARDING.md)).
-All methods: [INSTALL.md](INSTALL.md).
 
 ## Example Prompts
 
@@ -63,9 +68,9 @@ All methods: [INSTALL.md](INSTALL.md).
 
 ## Requirements
 
-Windows 10/11 (or macOS), Claude Desktop (any recent version),
-`git` + `gh` CLI (`winget install Git.Git GitHub.cli`). No Python needed
-for Option A. No API keys — the server never calls an LLM itself.
+Windows 10/11 for the desktop app; macOS works with the Claude Desktop bundle.
+`git` + `gh` CLI (`winget install Git.Git GitHub.cli`). The desktop app needs no Python;
+the bundle needs `uv`. No API keys - the MCP server never calls an LLM itself.
 
 ## Bugs
 
