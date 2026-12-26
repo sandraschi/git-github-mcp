@@ -3,6 +3,12 @@ mod backend;
 use backend::{BackendProcess, spawn_backend, stop_managed_child};
 use tauri::{Emitter, Manager};
 
+/// The "Restart Backend" button in the sidebar.
+#[tauri::command(async)]
+fn start_backend(app: tauri::AppHandle) -> Result<String, String> {
+    spawn_backend(app.clone(), app.state::<BackendProcess>().inner())
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
@@ -10,6 +16,7 @@ fn main() {
         .plugin(tauri_plugin_process::init())
         .plugin(tauri_plugin_dialog::init())
         .manage(BackendProcess(std::sync::Mutex::new(None)))
+        .invoke_handler(tauri::generate_handler![start_backend])
         .setup(|app| {
             let handle = app.handle().clone();
             if let Err(e) = spawn_backend(handle.clone(), app.state::<BackendProcess>().inner()) {

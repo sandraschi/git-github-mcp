@@ -12,7 +12,9 @@ use tauri::{AppHandle, Emitter, Manager};
 
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
-const BACKEND_PORT: u16 = 10713;
+/// The installed app has its own port, so it runs next to the dev server on 10713
+/// (row git-github-mcp-native in WEBAPP_PORTS.md). native/build.ps1 reads it from here.
+const BACKEND_PORT: u16 = 11342;
 const FRONTEND_PORT: u16 = 10714;
 
 fn dev_backend_path() -> Option<PathBuf> {
@@ -140,7 +142,8 @@ fn show_collision_dialog(app: &AppHandle, title: &str, msg: &str) {
     #[allow(unused)]
     {
         use tauri_plugin_dialog::DialogExt;
-        let _ = app.dialog().message(msg).title(title).blocking_show();
+        // Not blocking_show: this runs on the main thread, where it would hang the app.
+        app.dialog().message(msg).title(title).show(|_| {});
     }
     let _ = app.emit("backend-status", format!("warning: {msg}"));
 }
@@ -159,8 +162,10 @@ fn free_port_if_stale(port: u16, app: &AppHandle) {
         let script = format!(
             "Get-NetTCPConnection -State Listen -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
         );
+        use std::os::windows::process::CommandExt;
         let _ = Command::new("powershell.exe")
             .args(["-NoProfile", "-Command", &script])
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
@@ -224,16 +229,12 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         stop_leftover_backend(path);
     }
 
-    // Reverse collision: dev start.bat already holds 10713/10714 ?
+    // A second window of this app: use the server that the first one started.
     if is_backend_healthy(BACKEND_PORT) {
         let msg = format!(
-            "Dev server already running on 127.0.0.1:{BACKEND_PORT} (health OK). Using existing backend instead of starting a second one.\n\nClose the dev server (stop.bat) before starting the desktop app if you want the Tauri-embedded backend."
+            "A git-github-mcp server already runs on 127.0.0.1:{BACKEND_PORT}, probably from another window of this app. This window uses it too, and stops working when that one closes."
         );
-        show_collision_dialog(
-            &app,
-            "Port collision — dev server holds 10713",
-            &msg,
-        );
+        show_collision_dialog(&app, "Server already running", &msg);
         log_line(&app, &format!("reusing existing backend on {BACKEND_PORT}, not spawning"));
         return Ok(format!("Reusing existing backend on port {BACKEND_PORT}"));
     }
@@ -271,6 +272,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .current_dir(&workdir)
         .env("MCP_PORT", BACKEND_PORT.to_string())
         .env("MCP_HOST", "127.0.0.1")
+        .env("PYTHONUNBUFFERED", "1")
         .env("GIT_GITHUB_MCP_TAURI", "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

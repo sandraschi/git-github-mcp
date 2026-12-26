@@ -1,14 +1,17 @@
 {
-  "product_name": "Git GitHub MCP",
-  "install_dir": "%LOCALAPPDATA%\\Git GitHub MCP",
+  "product_name": "git-github-mcp",
+  "install_dir": "%LOCALAPPDATA%\\git-github-mcp",
   "operator_exe": "git-github-mcp-native.exe",
   "backend_process_names": ["git-github-mcp-native", "git-github-mcp-backend"],
-  "backend_port": 10713,
+  "backend_port": 11342,
   "health_path": "/api/v1/health",
   "diagnostics_path": "/api/v1/diagnostics",
-  "feature_smoke_path": "/api/v1/system/info",
+  "feature_smoke_path": "/api/capabilities",
+  "frontend_port": 10714,
   "window_title_re": "Git GitHub MCP",
-  "nsis_glob": "native/target/release/bundle/nsis/Git GitHub MCP_*_x64-setup.exe",
-  "bridge_ok_text": "REST bridge reachable",
-  "uninstall_registry_filter": "*Git GitHub MCP*"
+  "bridge_ok_text": "Online",
+  "nav_must_include": ["Home", "Tools", "Repos", "Settings", "Help"],
+  "nsis_glob": "native/target/release/bundle/nsis/git-github-mcp_*_x64-setup.exe",
+  "uninstall_registry_filter": "*git-github-mcp*",
+  "env_vars": {}
 }
