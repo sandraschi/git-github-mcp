@@ -1,8 +1,8 @@
 {
   "manifest_version": "0.3",
   "name": "git-github-mcp",
-  "version": "0.6.5",
-  "description": "FastMCP 3.2+ portmanteau server: git_core/branch/admin/blame (43 local git ops) + github_ops (58 GitHub actions via gh CLI), fleet_morning_digest + fleet_ops maintainer toolkit (16 ops incl. full_suite), two sampling agentic workflows, 7 prompts, optional FastAPI web bridge on port 10702.",
+  "version": "0.6.6",
+  "description": "FastMCP 3.2+ portmanteau server: git_core/branch/admin/blame (43 local git ops) + github_ops (58 GitHub actions via gh CLI), fleet_morning_digest + fleet_ops maintainer toolkit (16 ops incl. full_suite), two sampling agentic workflows, 7 prompts, optional FastAPI web bridge on port 10713.",
   "author": {
     "name": "Sandra Schi",
     "url": "https://github.com/sandraschi"
@@ -42,23 +42,23 @@
   "tools": [
     {
       "name": "git_core",
-      "description": "Local Git core ops — status, log, diff, show, init, clone, add, commit, push, pull, fetch (11 ops)"
+      "description": "Local Git core ops - status, log, diff, show, init, clone, add, commit, push, pull, fetch (11 ops)"
     },
     {
       "name": "git_branch",
-      "description": "Git branch ops — branch lifecycle, merge, rebase, stash, tag (14 ops)"
+      "description": "Git branch ops - branch lifecycle, merge, rebase, stash, tag (14 ops)"
     },
     {
       "name": "git_admin",
-      "description": "Git admin ops — remote, reset, revert, cherry-pick, clean, submodule, bisect, worktree (16 ops)"
+      "description": "Git admin ops - remote, reset, revert, cherry-pick, clean, submodule, bisect, worktree (16 ops)"
     },
     {
       "name": "git_blame",
-      "description": "Git blame — annotate file lines with commit info"
+      "description": "Git blame - annotate file lines with commit info"
     },
     {
       "name": "github_ops",
-      "description": "GitHub via gh CLI — 58 actions: repos, issues, PRs, releases, Actions workflows, labels, secrets, collaborators, search, Projects, Packages, Gitingest, auth_status, gist_list"
+      "description": "GitHub via gh CLI - 58 actions: repos, issues, PRs, releases, Actions workflows, labels, secrets, collaborators, search, Projects, Packages, Gitingest, auth_status, gist_list"
     },
     {
       "name": "git_github_status",
@@ -74,7 +74,7 @@
     },
     {
       "name": "git_github_search_workflow",
-      "description": "Sampling: GitHub discovery/search only — planned github_ops chain (requires MCP sampling)"
+      "description": "Sampling: GitHub discovery/search only - planned github_ops chain (requires MCP sampling)"
     },
     {
       "name": "fleet_morning_digest",
