@@ -23,6 +23,7 @@ import { NavLink, Outlet, useLocation } from "react-router-dom";
 import { Topbar } from "@/components/layout/topbar";
 import { useBackendHealth } from "@/hooks/use-backend-health";
 import { useZoom } from "@/hooks/use-zoom";
+import { API_PORT } from "@/lib/api";
 
 const FLEET_NAV = [
   { to: "/", icon: LayoutDashboard, label: "Home" },
@@ -102,7 +103,7 @@ export function AppLayout() {
                 git·hub·mcp
               </span>
               <span className="text-[10px] text-muted-foreground font-mono leading-none">
-                v0.5.0
+                Git and GitHub
               </span>
             </div>
           )}
@@ -175,10 +176,7 @@ export function AppLayout() {
                 </span>
               </div>
               <span className="text-[9px] font-mono text-muted-foreground/60">
-                :
-                {typeof window !== "undefined"
-                  ? `${Number(window.location.port) - 1} / :${window.location.port}`
-                  : "backend / :frontend"}
+                :{API_PORT}
               </span>
               {backendOk === false && (
                 <button
