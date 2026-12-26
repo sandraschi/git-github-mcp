@@ -1,4 +1,11 @@
 
+## [Unreleased] - 2026-12-26
+
+### Fixed
+- Closing the desktop app left its backend server running, and the next start used that old server, also after
+  an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
+  earlier run left behind. A working dev server or service on the port is not touched.
+
 ## [0.6.5] — 2026-09-11
 
 ### Added
