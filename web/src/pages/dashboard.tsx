@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getStatus, githubOps, gitOps } from "@/lib/api";
+import { DEFAULT_REPO_PATH, getStatus, githubOps, gitOps } from "@/lib/api";
 
 interface StatusData {
   git_available?: boolean;
@@ -55,7 +55,7 @@ export function Dashboard() {
     top_repos: { name: string; stargazerCount: number }[];
   } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [repoPath, setRepoPath] = useState("D:/Dev/repos/git-github-mcp");
+  const [repoPath, setRepoPath] = useState(DEFAULT_REPO_PATH);
 
   useEffect(() => {
     Promise.allSettled([

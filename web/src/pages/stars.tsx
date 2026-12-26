@@ -220,7 +220,11 @@ export function StarsPage() {
         <div className="flex items-start gap-3 p-4 rounded-lg bg-red-500/10 border border-red-500/20 text-sm text-red-300">
           <AlertCircle size={16} className="mt-0.5 shrink-0" />
           <div>
-            <div className="font-semibold">Failed to load stars</div>
+            <div className="font-semibold">
+              {/gh auth login|gh CLI not found/.test(error)
+                ? "Stars need the GitHub CLI, signed in"
+                : "Failed to load stars"}
+            </div>
             <div className="font-mono text-xs mt-1 break-all">{error}</div>
             <div className="text-xs mt-2 text-red-300/70">
               Tip: run <span className="font-mono">gh auth login</span> then

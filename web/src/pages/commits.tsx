@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronUp, GitCommit, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { gitOps } from "@/lib/api";
+import { DEFAULT_REPO_PATH, gitOps } from "@/lib/api";
 
 interface Entry {
   hash: string;
@@ -16,7 +16,7 @@ interface LogData {
 }
 
 export function Commits() {
-  const [repoPath, setRepoPath] = useState("D:/Dev/repos/git-github-mcp");
+  const [repoPath, setRepoPath] = useState(DEFAULT_REPO_PATH);
   const [log, setLog] = useState<LogData | null>(null);
   const [count, setCount] = useState(30);
   const [loading, setLoading] = useState(false);
@@ -28,10 +28,22 @@ export function Commits() {
       gitOps("log", { repo_path: repoPath, max_count: count }) as Promise<{
         success: boolean;
         result?: LogData["data"];
+        error?: string;
       }>
     )
-      .then((d) => setLog({ success: d?.success ?? false, data: d?.result }))
-      .catch((e) => setLog({ success: false, error: String(e) }))
+      .then((d) =>
+        setLog({
+          success: d?.success ?? false,
+          data: d?.result,
+          error: d?.error,
+        }),
+      )
+      .catch((e) =>
+        setLog({
+          success: false,
+          error: e instanceof Error ? e.message : String(e),
+        }),
+      )
       .finally(() => setLoading(false));
   };
 

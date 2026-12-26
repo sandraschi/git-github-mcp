@@ -14,6 +14,7 @@ import {
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCapabilities } from "@/hooks/use-capabilities";
+import { API_PORT } from "@/lib/api";
 
 type HelpTab =
   | "whatisthis"
@@ -120,8 +121,7 @@ export function HelpPage() {
               Lectures
             </Link>
             . Version {version} · backend{" "}
-            <strong className="text-foreground">10713</strong> · UI{" "}
-            <strong className="text-foreground">10714</strong>.
+            <strong className="text-foreground">{API_PORT}</strong>.
           </p>
         </div>
       </div>
@@ -316,11 +316,11 @@ export function HelpPage() {
             }
           >
             <p>
-              If the UI says &quot;backend unreachable,&quot; port 10713
-              isn&apos;t up — restart <Code>web\start.bat</Code>. If Breakfast
-              hangs at 100%, check the stream finished and{" "}
-              <Code>/api/fleet-suite/last</Code> returns JSON (circular refs in
-              council payload were a past bug — fixed).
+              If the UI says the server did not answer, port {API_PORT}{" "}
+              isn&apos;t up. Restart the app (from source:{" "}
+              <Code>web\start.bat</Code>). If Breakfast hangs at 100%, check the
+              stream finished and <Code>/api/fleet-suite/last</Code> returns
+              JSON (circular refs in council payload were a past bug - fixed).
             </p>
           </Lecture>
         </LectureStack>
@@ -930,8 +930,7 @@ export function HelpPage() {
             </p>
             <TryThis>
               <p>
-                Rebuild bundle: <Code>.\mcpb\pack.ps1</Code> or{" "}
-                <Code>just mcpb-pack</Code>
+                Rebuild bundle: <Code>just mcpb-pack</Code>
               </p>
             </TryThis>
           </Lecture>
@@ -979,8 +978,9 @@ export function HelpPage() {
         <LectureStack>
           <Lecture title="Failed to fetch / backend unreachable">
             <p>
-              Port 10713 isn&apos;t listening. Run <Code>web\start.bat</Code>{" "}
-              and wait for &quot;backend ready&quot;. Don&apos;t call{" "}
+              Port {API_PORT} isn&apos;t listening. Installed app: close it and
+              start it again. From source: run <Code>web\start.bat</Code> and
+              wait for &quot;backend ready&quot;. Don&apos;t call{" "}
               <Code>localhost:10713</Code> from the UI manually — let Vite proxy{" "}
               <Code>/api</Code>.
             </p>
