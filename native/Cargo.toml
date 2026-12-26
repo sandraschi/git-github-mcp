@@ -1,6 +1,6 @@
 [package]
 name = "git-github-mcp-native"
-version = "0.1.0"
+version = "0.6.6"
 description = "Tauri desktop shell for Git GitHub MCP"
 edition = "2021"
 
