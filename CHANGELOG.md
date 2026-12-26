@@ -2,6 +2,7 @@
 ## [0.6.6] - 2026-12-26
 
 ### Fixed
+- The desktop app did not start on a PC without the Microsoft Visual C++ runtime. The runtime is now built in.
 - The server in the installed desktop app did not start: the packaged program passed an option that does not
   exist. It also would have had only the MCP endpoint, none of the `/api` routes that the window calls. It now
   serves the full web bridge.
