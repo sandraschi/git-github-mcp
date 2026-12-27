@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { getStatus, githubOps, gitOps } from "@/lib/api";
+import { DEFAULT_REPO_PATH, getStatus, githubOps, gitOps } from "@/lib/api";
 
 interface StatusData {
   git_available?: boolean;
@@ -55,7 +55,7 @@ export function Dashboard() {
     top_repos: { name: string; stargazerCount: number }[];
   } | null>(null);
   const [loading, setLoading] = useState(true);
-  const [repoPath, setRepoPath] = useState("D:/Dev/repos/git-github-mcp");
+  const [repoPath, setRepoPath] = useState(DEFAULT_REPO_PATH);
 
   useEffect(() => {
     Promise.allSettled([
@@ -176,8 +176,9 @@ export function Dashboard() {
               />
             </div>
             <div className="text-xs font-mono text-muted-foreground">
-              {online ? "git ready" : "git not found"} ·{" "}
-              {ghAuth ? "GitHub authenticated" : "run gh auth login"}
+              {sysStatus === null
+                ? "Checking git and gh..."
+                : `${online ? "git ready" : "git not found"} · ${ghAuth ? "GitHub authenticated" : "run gh auth login"}`}
             </div>
           </div>
         </div>
@@ -516,7 +517,7 @@ function StatusBadge({
       <span
         className={`text-[10px] font-bold uppercase tracking-tight ${online ? "text-foreground/80" : "text-destructive/80"}`}
       >
-        {label}: {online ? "OK" : "FAIL"}
+        {label}: {online === undefined ? "..." : online ? "OK" : "FAIL"}
       </span>
     </div>
   );

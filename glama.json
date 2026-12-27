@@ -1,6 +1,6 @@
 {
   "name": "git-github-mcp",
-  "version": "0.5.0",
+  "version": "0.6.6",
   "description": "Hardened FastMCP 3.4+ substrate for Git/GitHub — fleet SOTA webapp, 116+ operations, breakfast runner, fleet ops toolkit.",
   "homepage": "https://github.com/sandraschi/git-github-mcp",
   "repository": "https://github.com/sandraschi/git-github-mcp",

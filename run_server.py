@@ -1,7 +1,7 @@
-"""PyInstaller entry point — dual transport (HTTP / stdio).
+"""PyInstaller entry point: HTTP for the desktop app, stdio for MCP clients.
 
-When MCP_PORT is set (Tauri spawn), starts an HTTP server on that port.
-Otherwise, runs stdio transport (Claude Desktop).
+With MCP_PORT set (the desktop app does that) it serves the web bridge: the /api
+routes that the window calls, /health, and MCP at /mcp. Without it, MCP over stdio.
 """
 
 import os
@@ -13,8 +13,14 @@ port = os.environ.get("MCP_PORT") or os.environ.get("PORT")
 host = os.environ.get("MCP_HOST", "127.0.0.1")
 
 if port:
-    sys.argv = ["run_server.py", "--mode", "http", "--host", host, "--port", str(port)]
+    os.environ["WEB_PORT"] = port  # reported by /health
 
-from git_github_mcp.server import main
+    import uvicorn
 
-main()
+    from git_github_mcp.server import web_app
+
+    uvicorn.run(web_app, host=host, port=int(port), log_level="info")
+else:
+    from git_github_mcp.server import main
+
+    main()

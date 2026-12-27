@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "git-github-mcp"
-version = "0.6.5"
+version = "0.6.6"
 description = "Local git and GitHub — branches, commits, PRs and stars in one FastMCP 3.4+ server"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -55,6 +55,8 @@ ignore = ["S101", "B008", "S106", "S110", "S112", "S101", "B008", "S106", "S110"
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/**" = ["S310"]
+# Fleet template, copied unchanged: its noqa is for repos that do not ignore S310 there
+"scripts/cua-smoke.py" = ["RUF100"]
 
 [tool.ruff.format]
 quote-style = "double"
@@ -70,4 +72,4 @@ source = "uv-dynamic-versioning"
 vcs = "git"
 style = "pep440"
 bump = true
-fallback-version = "0.6.5"
+fallback-version = "0.6.6"

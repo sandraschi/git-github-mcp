@@ -1,8 +1,8 @@
 ; -- native/windows/hooks.nsh --
 ; Kill UI + backend before install/uninstall (backend locks resources/*.exe).
 ; Multi-layer: Stop-Process (same-user) + taskkill (any user) + NSIS plugin.
-; For SYSTEM/other-user zombie processes, the Rust free_port() function has a
-; UAC elevation fallback that fires on the next app launch.
+; For SYSTEM/other-user zombie processes, the app has a
+; startup check that ends servers left behind.
 !macro KillFleetProcesses
   DetailPrint "Stopping git-github-mcp processes..."
 

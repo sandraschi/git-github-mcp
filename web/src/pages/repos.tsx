@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { githubOps, gitOps } from "@/lib/api";
+import { DEFAULT_REPO_PATH, githubOps, gitOps } from "@/lib/api";
 
 interface GHRepo {
   name: string;
@@ -34,7 +34,7 @@ interface LocalStatus {
 export function Repositories() {
   const [ghRepos, setGhRepos] = useState<GHRepo[]>([]);
   const [localStatus, setLocal] = useState<LocalStatus | null>(null);
-  const [repoPath, setRepoPath] = useState("D:/Dev/repos/git-github-mcp");
+  const [repoPath, setRepoPath] = useState(DEFAULT_REPO_PATH);
   const [loading, setLoading] = useState(false);
   const [filter, setFilter] = useState("");
 

@@ -1,6 +1,21 @@
 # Installing git-github-mcp
 
-Git (local) and GitHub operations for Claude Desktop and Claude Code.
+Git (local) and GitHub operations as a desktop app, and for Claude Desktop and Claude Code.
+
+---
+
+## Windows desktop app
+
+1. Download `git-github-mcp-0.6.6-setup.exe` from
+   [Releases](https://github.com/sandraschi/git-github-mcp/releases/latest) and run it.
+   It installs for your user only and needs no administrator rights.
+2. The installer is unsigned, so Windows SmartScreen warns: choose **More info > Run anyway**.
+3. Install git and the GitHub CLI (table below) and run `gh auth login` once.
+4. Start **git-github-mcp** from the Start menu. On Home, Repos and Commits, enter the path of a
+   local git repository to see its state.
+
+The app starts its own server on `127.0.0.1:11342` and stops it when you close the window. It does
+not add itself to Claude Desktop; use one of the options below for that.
 
 ---
 
@@ -12,10 +27,10 @@ Install these if you don't have them already. Windows commands use
 
 | Tool | Required for | Windows | macOS |
 |------|-------------|---------|-------|
-| **Claude Desktop** | all options | [claude.ai/download](https://claude.ai/download) | same |
+| **Claude Desktop** | Options A to C | [claude.ai/download](https://claude.ai/download) | same |
 | **git** | local git operations (all options) | `winget install Git.Git` | `brew install git` |
 | **gh CLI** | GitHub operations (all options) | `winget install GitHub.cli` | `brew install gh` |
-| **uv** | Options C and D | `winget install astral-sh.uv` | `brew install uv` |
+| **uv** | Options A to D | `winget install astral-sh.uv` | `brew install uv` |
 | **Node.js** | Option B only | `winget install OpenJS.NodeJS` | `brew install node` |
 
 > **Windows:** After any winget install, **close and reopen PowerShell** so PATH updates apply.
@@ -29,9 +44,10 @@ gh auth login
 
 ---
 
-## Option A — Drag and Drop (Recommended)
+## Option A - Claude Desktop bundle: drag and drop
 
-No Python or uv required. Claude Desktop manages the runtime.
+Needs [uv](https://docs.astral.sh/uv/) (table above), which also gets Python and the packages
+at the first start.
 
 1. Go to [Releases](https://github.com/sandraschi/git-github-mcp/releases/latest)
 2. Download `git-github-mcp-*.mcpb`
@@ -95,7 +111,7 @@ Edit Claude Desktop config:
 
 Replace `C:\\path\\to\\git-github-mcp` with your actual clone path. Restart Claude Desktop.
 
-> The server also starts a FastAPI HTTP bridge on port 10713. Always active — see
+> With `GIT_GITHUB_WEB=1` the server also starts a FastAPI HTTP bridge on port 10713. See
 > [HTTP bridge endpoints](#http-bridge-endpoints) below.
 
 ---
@@ -162,7 +178,7 @@ Claude Desktop and check that the server appears in Settings → MCP Servers.
 
 ## HTTP Bridge Endpoints
 
-REST mirror of the tools on port 10713 (`/health`, `/api/status`,
+REST mirror of the tools on port 10713 (installed app: 11342) (`/health`, `/api/status`,
 `/api/tools`, `/api/git`, `/api/github`, …). Full route table:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 

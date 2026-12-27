@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { API_BASE } from "@/lib/api";
 
 export type Capabilities = {
   status: string;
@@ -18,7 +19,7 @@ export function useCapabilities() {
 
   const reload = useCallback(async () => {
     try {
-      const r = await fetch("/api/capabilities");
+      const r = await fetch(`${API_BASE}/api/capabilities`);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       setCaps((await r.json()) as Capabilities);
       setError(null);

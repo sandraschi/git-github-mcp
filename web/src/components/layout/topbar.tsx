@@ -1,11 +1,15 @@
 import { Activity, HelpCircle } from "lucide-react";
+import { useEffect } from "react";
 import { Link } from "react-router-dom";
 import { useBackendHealth } from "@/hooks/use-backend-health";
 import { useCapabilities } from "@/hooks/use-capabilities";
 
 export function Topbar({ label }: { label: string }) {
-  const { caps, error } = useCapabilities();
+  const { caps, error, reload } = useCapabilities();
   const backendOk = useBackendHealth();
+  useEffect(() => {
+    if (backendOk) void reload();
+  }, [backendOk, reload]);
   const version = caps?.server?.version ?? "—";
   const toolCount = caps?.tool_surface?.total ?? 0;
 

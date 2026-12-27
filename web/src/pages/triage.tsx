@@ -1,6 +1,6 @@
 import { AlertOctagon, Loader2, RefreshCw, Send, XCircle } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { githubOps, runMorningDigest } from "@/lib/api";
+import { API_PORT, githubOps, runMorningDigest } from "@/lib/api";
 import {
   assess,
   type TriageAssessment,
@@ -529,7 +529,7 @@ export function Triage() {
             color: "var(--amber)",
           }}
         >
-          {error} — ensure backend on :10713 and gh auth login.
+          {error} - ensure backend on :{API_PORT} and gh auth login.
         </div>
       )}
 

@@ -19,6 +19,7 @@ import {
   useState,
 } from "react";
 import {
+  API_PORT,
   type FleetSuiteProgress,
   runFleetOps,
   runFleetSuiteStream,
@@ -238,12 +239,6 @@ function saveToDepot(suite: SuiteResult) {
     const depot = loadDepot();
     depot.unshift(suite);
     localStorage.setItem(DEPOT_KEY, JSON.stringify(depot.slice(0, 20)));
-    // also try backend depot (best effort)
-    fetch("/api/breakfast/depot", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(suite),
-    }).catch(() => {});
   } catch {
     /* ignore */
   }
@@ -671,7 +666,7 @@ export function BreakfastPage() {
           {error}
           <p className="mt-2 text-xs opacity-80">
             Ensure <span className="font-mono text-white">gh auth login</span>{" "}
-            and backend on port 10713.
+            and backend on port {API_PORT}.
           </p>
         </div>
       )}

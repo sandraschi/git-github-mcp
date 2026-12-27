@@ -1,12 +1,15 @@
-﻿import sys, os
-site_pkgs = os.path.abspath('.venv/Lib/site-packages')
-if site_pkgs not in sys.path:
-    sys.path.insert(0, site_pkgs)
 # -*- mode: python ; coding: utf-8 -*-
+from PyInstaller.utils.hooks import copy_metadata
+
+datas = [('src/git_github_mcp', 'git_github_mcp')]
+# Packages that read their own version at runtime
+for pkg in ('fastmcp', 'mcp', 'prefab_ui', 'opentelemetry-api', 'email-validator'):
+    datas += copy_metadata(pkg)
+
 a = Analysis(
     ['run_server.py'],
     pathex=['src'],
-    datas=[('src/git_github_mcp', 'git_github_mcp')],
+    datas=datas,
     hiddenimports=[
         'uvicorn.logging',
         'uvicorn.loops',
@@ -17,7 +20,12 @@ a = Analysis(
         'uvicorn.protocols.http.h11_impl',
         'uvicorn.lifespan',
         'uvicorn.lifespan.on',
+        'prefab_ui.app',
+        'prefab_ui.components',
+        '_strptime',
     ],
+    # Whole packages, not a filter on name parts of binaries: that one also drops files of
+    # packages that are needed (TAURI_PRODUCTION_PITFALLS.md row 16).
     excludes=[
         'tkinter',
         'setuptools',
@@ -25,45 +33,18 @@ a = Analysis(
         'wheel',
         'test',
         'tests',
-        'unittest',
         '_distutils_hack',
+        'torch',
+        'playwright',
+        'matplotlib',
+        'pandas',
+        'scipy',
+        'sklearn',
+        'pyarrow',
+        'numba',
     ],
     noarchive=True,
 )
-# Strip .dist-info but preserve metadata for packages that need it at runtime
-_keep_dist = ['fastmcp-', 'mcp-', 'prefab_ui-', 'opentelemetry_', 'email_validator-']
-_saved = [
-    e
-    for e in a.datas
-    if isinstance(e, tuple)
-    and any(k in str(e[0]) for k in _keep_dist)
-    and '.dist-info' in str(e[0])
-]
-for _list in [a.datas, a.binaries, a.zipfiles, a.scripts]:
-    _list[:] = [e for e in _list if not (isinstance(e, tuple) and '.dist-info' in str(e[0]))]
-a.datas.extend(_saved)
-SKIP = [
-    'torch',
-    'playwright',
-    'bitsandbytes',
-    'llvmlite',
-    'pyarrow',
-    'pymupdf',
-    'grpc',
-    'numba',
-    'Cython',
-    'google',
-    'azure',
-    'boto3',
-    'botocore',
-    'matplotlib',
-    'PIL',
-    'pandas',
-    'scipy',
-    'sklearn',
-    'onnxruntime',
-]
-a.binaries = [b for b in a.binaries if not any(s in b[0].lower() for s in SKIP)]
 pyz = PYZ(a.pure)
 exe = EXE(
     pyz,
@@ -77,5 +58,7 @@ exe = EXE(
     upx=False,
     upx_exclude=[],
     runtime_tmpdir=None,
-    console=False,
+    # With console=False sys.stderr can be None and uvicorn crashes (BUG-108). backend.rs
+    # starts the exe with CREATE_NO_WINDOW, so no terminal shows.
+    console=True,
 )

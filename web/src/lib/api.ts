@@ -1,10 +1,20 @@
-/** Shared API client — dev uses Vite proxy (/api → :10713); prod uses VITE_API_URL or :10713 */
+/** Shared API client. native/build.ps1 sets VITE_API_URL to the port of the installed app. */
 
-export const API_BASE = "http://127.0.0.1:10713";
+export const API_BASE: string =
+  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:10713";
 
+export const API_PORT = new URL(API_BASE).port;
+
+/** First repo that the pages show. Installed app: none, the user enters a path. */
+export const DEFAULT_REPO_PATH = import.meta.env.DEV
+  ? "D:/Dev/repos/git-github-mcp"
+  : "";
+
+/** In dev the Vite proxy forwards /api. */
 const BASE =
-  import.meta.env.VITE_API_URL ??
-  (import.meta.env.DEV ? "" : "http://127.0.0.1:10713");
+  import.meta.env.DEV && !import.meta.env.VITE_API_URL ? "" : API_BASE;
+
+const UNREACHABLE = `The server on port ${API_PORT} did not answer. Restart the app (from source: web\\start.bat) and check that gh auth login is done.`;
 
 async function callApi(
   endpoint: string,
@@ -18,9 +28,9 @@ async function callApi(
       body: JSON.stringify(body),
     });
   } catch (e) {
-    const hint =
-      "Backend unreachable — start web\\start.bat (port 10713) and ensure gh auth login.";
-    throw new Error(e instanceof Error ? `${e.message}. ${hint}` : hint);
+    throw new Error(
+      e instanceof Error ? `${e.message}. ${UNREACHABLE}` : UNREACHABLE,
+    );
   }
   if (!res.ok) {
     let detail = "";
@@ -41,6 +51,9 @@ export async function gitOps(
   operation: string,
   args: Record<string, unknown> = {},
 ): Promise<unknown> {
+  if (args.repo_path === "") {
+    throw new Error("Enter the path of a local git repository.");
+  }
   return callApi("/api/git", { operation, ...args });
 }
 
@@ -215,9 +228,9 @@ export async function runFleetSuiteStream(
       body: JSON.stringify(args),
     });
   } catch (e) {
-    const hint =
-      "Backend unreachable — start web\\start.bat (port 10713) and ensure gh auth login.";
-    throw new Error(e instanceof Error ? `${e.message}. ${hint}` : hint);
+    throw new Error(
+      e instanceof Error ? `${e.message}. ${UNREACHABLE}` : UNREACHABLE,
+    );
   }
   if (!res.ok || !res.body) {
     throw new Error(`HTTP ${res.status}`);

@@ -12,7 +12,9 @@ use tauri::{AppHandle, Emitter, Manager};
 
 pub struct BackendProcess(pub Mutex<Option<Child>>);
 
-const BACKEND_PORT: u16 = 10713;
+/// The installed app has its own port, so it runs next to the dev server on 10713
+/// (row git-github-mcp-native in WEBAPP_PORTS.md). native/build.ps1 reads it from here.
+const BACKEND_PORT: u16 = 11342;
 const FRONTEND_PORT: u16 = 10714;
 
 fn dev_backend_path() -> Option<PathBuf> {
@@ -140,7 +142,8 @@ fn show_collision_dialog(app: &AppHandle, title: &str, msg: &str) {
     #[allow(unused)]
     {
         use tauri_plugin_dialog::DialogExt;
-        let _ = app.dialog().message(msg).title(title).blocking_show();
+        // Not blocking_show: this runs on the main thread, where it would hang the app.
+        app.dialog().message(msg).title(title).show(|_| {});
     }
     let _ = app.emit("backend-status", format!("warning: {msg}"));
 }
@@ -157,10 +160,12 @@ fn free_port_if_stale(port: u16, app: &AppHandle) {
     #[cfg(windows)]
     {
         let script = format!(
-            "Get-NetTCPConnection -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
+            "Get-NetTCPConnection -State Listen -LocalPort {port} -ErrorAction SilentlyContinue | ForEach-Object {{ taskkill /F /PID $_.OwningProcess /T 2>$null }}"
         );
+        use std::os::windows::process::CommandExt;
         let _ = Command::new("powershell.exe")
             .args(["-NoProfile", "-Command", &script])
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
             .stdout(Stdio::null())
             .stderr(Stdio::null())
             .status();
@@ -168,24 +173,68 @@ fn free_port_if_stale(port: u16, app: &AppHandle) {
     }
 }
 
-fn stop_managed_child(state: &BackendProcess) {
+/// Stops the backend with its whole process tree: the PyInstaller onefile exe is only a
+/// launcher, and killing it alone leaves the real server running (BUG-136).
+pub fn stop_managed_child(state: &BackendProcess) {
     if let Some(mut child) = state.0.lock().unwrap().take() {
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            // Before kill(): once the launcher is gone, /T cannot find the server through it.
+            let _ = Command::new("taskkill")
+                .args(["/F", "/T", "/PID", &child.id().to_string()])
+                .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .status();
+        }
         let _ = child.kill();
         let _ = child.wait();
     }
 }
 
+/// Stops a backend that an earlier run of this app left behind: after a crash, or from a
+/// version that stopped only the launcher (BUG-136). Without this the app would use that old
+/// server, also after an update.
+///
+/// Only processes started from this app's own backend file whose parent has ended count as
+/// left behind. A dev server, a service or a second open window is not touched.
+fn stop_leftover_backend(backend_path: &std::path::Path) {
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const SCRIPT: &str = "$all = Get-CimInstance Win32_Process; \
+            $left = foreach ($p in $all) { \
+                if ($p.ExecutablePath -ne $env:LEFTOVER_EXE) { continue }; \
+                $parent = $all | Where-Object ProcessId -eq $p.ParentProcessId; \
+                if (-not $parent -or $parent.CreationDate -gt $p.CreationDate) { $p.ProcessId } \
+            }; \
+            foreach ($id in $left) { taskkill.exe /F /T /PID $id }; \
+            if ($left) { Start-Sleep -Milliseconds 500 }";
+        let exe = backend_path.to_string_lossy();
+        let _ = Command::new("powershell.exe")
+            .args(["-NoProfile", "-Command", SCRIPT])
+            .env("LEFTOVER_EXE", exe.strip_prefix(r"\\?\").unwrap_or(&exe))
+            .creation_flags(0x0800_0000) // CREATE_NO_WINDOW
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
 pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, String> {
-    // Reverse collision: dev start.bat already holds 10713/10714 ?
+    // First, or a server left behind by an earlier run would be used below.
+    let backend_path = materialize_backend(&app);
+    if let Ok(path) = &backend_path {
+        stop_leftover_backend(path);
+    }
+
+    // A second window of this app: use the server that the first one started.
     if is_backend_healthy(BACKEND_PORT) {
         let msg = format!(
-            "Dev server already running on 127.0.0.1:{BACKEND_PORT} (health OK). Using existing backend instead of starting a second one.\n\nClose the dev server (stop.bat) before starting the desktop app if you want the Tauri-embedded backend."
+            "A git-github-mcp server already runs on 127.0.0.1:{BACKEND_PORT}, probably from another window of this app. This window uses it too, and stops working when that one closes."
         );
-        show_collision_dialog(
-            &app,
-            "Port collision — dev server holds 10713",
-            &msg,
-        );
+        show_collision_dialog(&app, "Server already running", &msg);
         log_line(&app, &format!("reusing existing backend on {BACKEND_PORT}, not spawning"));
         return Ok(format!("Reusing existing backend on port {BACKEND_PORT}"));
     }
@@ -202,7 +251,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
     free_port_if_stale(BACKEND_PORT, &app);
     stop_managed_child(state);
 
-    let backend_path = materialize_backend(&app)?;
+    let backend_path = backend_path?;
     let workdir = app
         .path()
         .executable_dir()
@@ -223,6 +272,7 @@ pub fn spawn_backend(app: AppHandle, state: &BackendProcess) -> Result<String, S
         .current_dir(&workdir)
         .env("MCP_PORT", BACKEND_PORT.to_string())
         .env("MCP_HOST", "127.0.0.1")
+        .env("PYTHONUNBUFFERED", "1")
         .env("GIT_GITHUB_MCP_TAURI", "1")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

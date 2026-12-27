@@ -224,6 +224,8 @@ async def test_mutating_op_refuses_foreign_git_dir(monkeypatch) -> None:  # type
 
 def test_git_env_hijack_present_flags_vars(monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """Probe helper flags hijack vars; clean env reports none."""
+    for name in git_env_hijack_present():  # the shell that runs the tests may set some
+        monkeypatch.delenv(name)
     monkeypatch.setenv("GIT_DIR", "/elsewhere")
     monkeypatch.setenv("GIT_CONFIG_KEY_0", "a.b")
     flagged = git_env_hijack_present()

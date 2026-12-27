@@ -5,8 +5,9 @@ import subprocess
 import sys
 from pathlib import Path
 
-# CREATE_NO_WINDOW + CREATE_BREAKAWAY_FROM_JOB (escapes Electron job object limits)
-_NO_WINDOW = 0x08000000 | 0x01000000 if sys.platform == "win32" else 0
+# CREATE_NO_WINDOW only. CREATE_BREAKAWAY_FROM_JOB gives "Access is denied" when the process is in
+# a job that forbids it, and the packaged backend always is: PyInstaller's launcher makes one.
+_NO_WINDOW = 0x08000000 if sys.platform == "win32" else 0
 
 
 def _get_gh_path() -> str:

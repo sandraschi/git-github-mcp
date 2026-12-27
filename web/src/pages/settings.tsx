@@ -1,6 +1,6 @@
 import { CheckCircle, Loader2, Terminal, XCircle } from "lucide-react";
 import { useEffect, useState } from "react";
-import { getStatus } from "@/lib/api";
+import { API_PORT, getStatus } from "@/lib/api";
 
 interface Status {
   git_available?: boolean;
@@ -104,7 +104,7 @@ export function Settings() {
         >
           <div>
             <span style={{ color: "var(--text-dim)" }}>version </span>
-            {status?.version ?? "0.5.0"}
+            {status?.version ?? "unknown"}
           </div>
           <div>
             <span style={{ color: "var(--text-dim)" }}>fastmcp </span>3.4.4+
@@ -114,7 +114,8 @@ export function Settings() {
             (Claude Desktop)
           </div>
           <div>
-            <span style={{ color: "var(--text-dim)" }}>web port </span>10713
+            <span style={{ color: "var(--text-dim)" }}>web port </span>
+            {API_PORT}
           </div>
           <div>
             <span style={{ color: "var(--text-dim)" }}>git ops </span>

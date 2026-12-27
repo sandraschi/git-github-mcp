@@ -1,4 +1,33 @@
 
+## [0.6.6] - 2026-12-26
+
+### Fixed
+- The server in the installed desktop app did not start: the packaged program passed an option that does not
+  exist. It also would have had only the MCP endpoint, none of the `/api` routes that the window calls. It now
+  serves the full web bridge.
+- Every GitHub operation in the packaged app failed with "Access is denied", because of the way `gh` was started.
+- The installed app uses its own port, 11342, so it runs next to a development server on 10713.
+- The version in the top bar was missing in the installed app, because that request went to the wrong address.
+- "Restart Backend" in the sidebar did nothing in the desktop app. It starts the server now.
+- Home, Repos and Commits opened with a folder that exists only on the author's PC. The installed app now asks
+  for a path, and Commits shows the reason when git reports an error.
+- A second window of the app could hang on the message that the server already runs.
+- The Claude Desktop bundle also installed developer tools at its first start. That made the start slow enough
+  to time out; it installs only what the server needs now.
+- Helper programs started by the app no longer flash a terminal window.
+- Answers such as "not signed in to GitHub" are logged as warnings without an empty traceback.
+- Documentation said that the Claude Desktop bundle needs no `uv`, and that the web bridge has a login. It
+  needs `uv`, and there is no login; keep the port on `127.0.0.1`.
+- Closing the desktop app left its backend server running, and the next start used that old server, also after
+  an update (fleet BUG-136). The app now stops the whole backend on exit, and at startup removes a server that an
+  earlier run left behind. A working dev server or service on the port is not touched.
+
+### Added
+- `GET /api/v1/request-log`: the last answered requests (method, path, status), used by the installer test.
+
+### Changed
+- Claude Desktop bundles are built by the shared fleet script; `mcpb/pack.ps1` is gone.
+
 ## [0.6.5] — 2026-09-11
 
 ### Added
