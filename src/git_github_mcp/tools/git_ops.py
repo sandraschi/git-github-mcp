@@ -452,14 +452,14 @@ async def git_ops(
                 return _err(
                     "clone",
                     (
-                        f"Clone timed out after 120s â€” repository is likely large or connection is slow. "
+                        f"Clone timed out after 120s - repository is likely large or connection is slow. "
                         f"Try a shallow clone to get just the current tree without full history. "
                         f"PowerShell fallback: {ps_cmd}"
                     ),
                     recovery_options=[
                         "Pass depth=1 to this tool for a shallow clone (fast, current tree only)",
                         "Clone manually: git clone --depth 1 " + repo_url,
-                        "Check connection â€” large repos need stable bandwidth",
+                        "Check connection - large repos need stable bandwidth",
                     ],
                 )
             return _err(
