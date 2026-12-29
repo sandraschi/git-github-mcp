@@ -8,7 +8,7 @@ import json
 import logging
 import os
 from collections import deque
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from threading import Lock
 from typing import Any, Literal
 
@@ -21,6 +21,11 @@ _DEFAULT_MAX = 2000
 _max_entries = max(100, min(int(os.environ.get("GIT_GITHUB_MCP_LOG_MAX_ENTRIES", str(_DEFAULT_MAX))), 50_000))
 _lock = Lock()
 _entries: deque[dict[str, Any]] = deque(maxlen=_max_entries)
+_last_stamp = datetime.fromtimestamp(0, UTC)
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
 
 
 def log_activity(
@@ -33,15 +38,18 @@ def log_activity(
     value = (level or "INFO").upper()
     if value not in _LEVEL_RANK:
         value = "INFO"
-    entry = {
-        "id": f"{datetime.now(UTC).timestamp():.6f}",
-        "timestamp": datetime.now(UTC).isoformat(),
-        "level": value,
-        "kind": kind,
-        "detail": detail,
-        "meta": meta or {},
-    }
+    global _last_stamp
     with _lock:
+        # The Windows clock can return the same time twice; ids must still increase.
+        _last_stamp = max(_now(), _last_stamp + timedelta(microseconds=1))
+        entry = {
+            "id": f"{_last_stamp.timestamp():.6f}",
+            "timestamp": _last_stamp.isoformat(timespec="microseconds"),
+            "level": value,
+            "kind": kind,
+            "detail": detail,
+            "meta": meta or {},
+        }
         _entries.appendleft(entry)
     return entry
 
