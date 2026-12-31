@@ -1,4 +1,8 @@
 
+## [Unreleased]
+
+- Security: `/api/apps/ensure` refuses app ids that lead out of the repos folder (`..`, a drive or a network path), so it can no longer start scripts from elsewhere.
+
 ## [0.6.6] - 2026-12-26
 
 ### Fixed
